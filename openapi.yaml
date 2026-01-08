@@ -1,0 +1,79 @@
+openapi: 3.0.0
+info:
+  title: Nextmedis Activity API
+  version: 0.1.0
+  description: Minimal OpenAPI spec for the activity tracking service.
+paths:
+  /api/register:
+    post:
+      summary: Register a new client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+      responses:
+        '200':
+          description: registered
+  /api/login:
+    post:
+      summary: Exchange api_key for JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                api_key:
+                  type: string
+      responses:
+        '200':
+          description: token
+  /api/log:
+    post:
+      summary: Record a hit (pushes to Redis queue)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                api_key:
+                  type: string
+                endpoint:
+                  type: string
+                ip:
+                  type: string
+      responses:
+        '202':
+          description: accepted
+  /api/usage/daily:
+    get:
+      summary: Daily usage per client (last 7 days)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: per-client daily counts
+  /api/usage/top:
+    get:
+      summary: Top clients last 24 hours
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: top clients
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
